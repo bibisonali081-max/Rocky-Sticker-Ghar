@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>রকি স্টিকার ঘর</title>
+  <style>
+    :root{
+      --bg:#0b1020;--card:#131b2e;--card2:#0f172a;--line:#24324d;
+      --txt:#f8fafc;--muted:#94a3b8;--accent:#f59e0b;--ok:#22c55e;--err:#ef4444;--sky:#38bdf8;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--txt);padding-bottom:84px}
+    .topbar{position:sticky;top:0;z-index:20;background:rgba(11,16,32,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 12px}
+    .top-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .brand{display:flex;align-items:center;gap:10px}
+    .brand img{width:42px;height:42px;border-radius:12px;object-fit:cover;border:1px solid var(--line);background:var(--card)}
+    .brand-title{font-weight:900;font-size:1rem;line-height:1.1}
+    .brand-sub{font-size:.74rem;color:var(--muted)}
+    .btn{border:none;border-radius:10px;padding:8px 11px;font-weight:800;font-size:.82rem;cursor:pointer}
+    .btn-warn{background:var(--err);color:#fff}
+    .btn-ok{background:var(--ok);color:#06110a}
+    .btn-ghost{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+    .search-box{margin-top:9px;position:relative}
+    .search-box input{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-size:.92rem;outline:none}
+    .container{max-width:1020px;margin:0 auto;padding:12px}
+    .banner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#1d2b4f,#111827);border:1px solid #334155;border-radius:16px;padding:14px}
+    .banner h2{margin:0;font-size:1.05rem}
+    .banner p{margin:4px 0 0;font-size:.84rem;color:#cbd5e1}
+    .cats{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
+    .cats::-webkit-scrollbar{display:none}
+    .chip{white-space:nowrap;border:1px solid var(--line);background:var(--card);color:var(--txt);padding:7px 13px;border-radius:999px;font-size:.82rem;font-weight:700;cursor:pointer}
+    .chip.active{background:var(--accent);color:#0b1020;border-color:var(--accent)}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+    @media(min-width:720px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;justify-content:space-between}
+    .thumb-wrap{position:relative;border-radius:10px;overflow:hidden;background:var(--card2);aspect-ratio:4/3}
+    .thumb-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+    .stock-pill{position:absolute;top:6px;left:6px;background:rgba(11,16,32,.85);color:#86efac;border:1px solid rgba(34,197,94,.4);font-size:.7rem;font-weight:800;padding:2px 7px;border-radius:999px}
+    .p-title{font-weight:800;font-size:.9rem;margin:8px 0 3px;line-height:1.25}
+    .p-cat{font-size:.73rem;color:var(--muted)}
+    .p-price{font-weight:900;font-size:1rem;color:var(--accent);margin-top:6px}
+    .qty-row{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px}
+    .qty-ctrl{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--card2)}
+    .qty-ctrl button{border:none;background:transparent;color:var(--txt);width:28px;height:30px;font-weight:900;cursor:pointer}
+    .qty-ctrl span{padding:0 8px;font-size:.84rem;font-weight:800}
+    .cart-bar{position:fixed;left:12px;right:12px;bottom:12px;z-index:30;max-width:996px;margin:0 auto;background:#16a34a;color:#fff;border-radius:14px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 12px 30px rgba(0,0,0,.45);cursor:pointer}
+    .cart-bar[hidden]{display:none}
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.78);display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:0}
+    @media(min-width:640px){.modal{align-items:center;padding:14px}}
+    .modal[hidden]{display:none}
+    .sheet{background:var(--card);border:1px solid var(--line);border-radius:18px 18px 0 0;width:100%;max-width:560px;max-height:88vh;overflow:auto;padding:14px}
+    @media(min-width:640px){.sheet{border-radius:16px}}
+    .item-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+    .guide-step{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px}
+    .guide-step img{width:100%;height:175px;object-fit:cover;border-radius:9px;margin-top:6px}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="top-row">
+      <div class="brand">
+        <img src="./logo.png" alt="রকি স্টিকার ঘর" onerror="this.style.display='none'" />
+        <div>
+          <div class="brand-title">রকি স্টিকার ঘর</div>
+          <div class="brand-sub">শক্তিপুর • Store Pickup শপ</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-ghost" onclick="refreshAll()">রিফ্রেশ</button>
+        <button class="btn btn-warn" onclick="openGuide()">দোকান চিনুন</button>
+      </div>
+    </div>
+    <div class="search-box">
+      <input id="searchInput" type="search" placeholder="স্টিকার, হেলমেট, মোবাইল কভার, কি-রিং খুঁজুন..." oninput="renderProducts()" />
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="banner">
+      <div>
+        <h2>সরাসরি পিকআপ বুকিং — লাইন ছাড়া মাল নিন</h2>
+        <p>ব্যাগে আইটেম যোগ করে WhatsApp টোকেন নিন। দোকানে এসে ভুল না করতে <strong>“দোকান চিনুন”</strong> দেখুন।</p>
+      </div>
+      <button class="btn btn-ok" onclick="openGuide()">ভুল না করে আসুন</button>
+    </section>
+
+    <div class="cats" id="catChips"></div>
+    <div class="grid" id="productGrid"></div>
+  </main>
+
+  <div class="cart-bar" id="cartBar" hidden onclick="openCart()">
+    <div>
+      <div id="cartSummary" style="font-weight:900;">০টি আইটেম • ₹0</div>
+      <div style="font-size:.76rem;opacity:.92;">ব্যাগ খুলে পিকআপ টোকেন তৈরি করুন</div>
+    </div>
+    <div style="font-weight:900;background:rgba(0,0,0,.22);padding:7px 12px;border-radius:10px;">ব্যাগ দেখুন</div>
+  </div>
+
+  <!-- Cart Modal -->
+  <div class="modal" id="cartModal" hidden onclick="if(event.target===this)closeCart()">
+    <div class="sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;">আপনার পিকআপ ব্যাগ</h3>
+        <button class="btn btn-ghost" onclick="closeCart()">বন্ধ</button>
+      </div>
+      <div id="cartItems" style="margin-top:10px;"></div>
+      <div style="display:flex;justify-content:space-between;font-weight:900;font-size:1.05rem;margin-top:12px;">
+        <span>মোট পিকআপ মূল্য</span>
+        <span id="cartTotal" style="color:var(--accent);">₹0</span>
+      </div>
+      <button class="btn btn-ok" style="width:100%;padding:12px;margin-top:14px;font-size:.95rem;" onclick="checkoutWhatsApp()">
+        WhatsApp-এ Pickup Token পাঠান
+      </button>
+    </div>
+  </div>
+
+  <!-- Guide Modal (Read-Only Live Sync) -->
+  <div class="modal" id="guideModal" hidden onclick="if(event.target===this)closeGuide()">
+    <div class="sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;">রকি স্টিকার ঘর — সরাসরি আসার গাইড</h3>
+        <button class="btn btn-ghost" onclick="closeGuide()">বন্ধ</button>
+      </div>
+      <div id="guideWarning" style="background:rgba(239,68,68,.16);border:1px solid var(--err);border-radius:12px;padding:10px;margin-top:10px;font-size:.88rem;"></div>
+      <div id="guideAddress" style="background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px;font-size:.86rem;"></div>
+      <div id="guideSteps" style="display:grid;gap:10px;margin-top:10px;"></div>
+      <a id="mapsLink" href="https://www.google.com/maps/search/?api=1&query=Rocky+Sticker+Ghar+Saktipur+Murshidabad" target="_blank"
+         style="display:block;text-align:center;text-decoration:none;background:var(--sky);color:#06111e;font-weight:900;padding:12px;border-radius:12px;margin-top:12px;">
+        Google Maps-এ সরাসরি লোকেশন খুলুন
+      </a>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script>
+    const SHOP_ID = 'rocky-sticker-ghar-v4';
+    const SHOP_WHATSAPP = '91XXXXXXXXXX'; // আপনার WhatsApp নম্বর বসান
+    const APP_VER_KEY = 'rsg_catalog_ver_v1';
+
+    const firebaseConfig = {
+      apiKey: 'YOUR_API_KEY',
+      authDomain: 'YOUR_AUTH_DOMAIN',
+      projectId: 'YOUR_PROJECT_ID'
+    };
+
+    const CATEGORIES = ['সব', 'স্টিকার', 'হেলমেট', 'কভার', 'অ্যাক্সেসরিজ'];
+    const DEFAULT_GUIDE = {
+      warning: 'কাউকে জিজ্ঞেস না করে নিচের ছবি মিলিয়ে আসুন। পাশের দোকানে ঢুকবেন না—শুধু রকি স্টিকার ঘর দেখে ভেতরে আসুন।',
+      address: 'শক্তিপুর হাই স্কুল মোড়, রামনগর ঘাট – চাঁদপাড়া রোড, মুর্শিদাবাদ।',
+      mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Rocky+Sticker+Ghar+Saktipur+Murshidabad',
+      steps: [
+        { title: '১. দূর থেকে কেমন দেখবেন', img: './road-view.jpg', note: 'রাস্তা থেকে এই দূরত্বেই দিকটা নজরে আসবে।' },
+        { title: '২. কোন দিক দিয়ে ঢুকবেন', img: './more-entry.jpg', note: 'হাই স্কুল মোড় থেকে এই পাশটা ধরে এগোতে হবে।' },
+        { title: '৩. দোকানের সামনের চেহারা', img: './shop-front.jpg', note: 'বোর্ড ও শাটার মিলিয়ে আসল দোকানে ঢুকুন।' },
+        { title: '৪. ভেতরের কাউন্টার', img: './shop-inside.jpg', note: 'ভেতরে ঢুকে পিকআপ টোকেন দেখান।' }
+      ]
+    };
+
+    let db = null;
+    let activeCat = 'সব';
+    let products = [];
+    let cart = {}; // { [id]: { item, qty } }
+    let unsubProducts = null;
+    let unsubGuide = null;
+
+    function renderChips() {
+      const box = document.getElementById('catChips');
+      box.innerHTML = CATEGORIES.map(c =>
+        `<button class="chip ${c === activeCat ? 'active' : ''}" onclick="setCat('${c}')">${c}</button>`
+      ).join('');
+    }
+
+    function setCat(c) {
+      activeCat = c;
+      renderChips();
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const list = products.filter(p => {
+        const matchCat = activeCat === 'সব' || String(p.category || '').includes(activeCat);
+        const matchQ = !q || String(p.name || '').toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      const grid = document.getElementById('productGrid');
+      if (!list.length) {
+        grid.innerHTML = '<div style="grid-column:1/-1;color:var(--muted);padding:16px 0;">এই ক্যাটাগরিতে এখন কোনো স্টক নেই।</div>';
+        return;
+      }
+      grid.innerHTML = list.map(p => {
+        const qty = cart[p.id]?.qty || 0;
+        const img = p.image || './logo.png';
+        return `
+          <article class="card">
+            <div>
+              <div class="thumb-wrap">
+                <img src="${img}" alt="${p.name || ''}" onerror="this.src='./logo.png'" />
+                <span class="stock-pill">স্টক: ${Number(p.stock || 0)}</span>
+              </div>
+              <div class="p-title">${p.name || 'আইটেম'}</div>
+              <div class="p-cat">${p.category || 'Store Pickup'}</div>
+              <div class="p-price">₹${Number(p.price || 0)}</div>
+            </div>
+            <div class="qty-row">
+              ${qty === 0
+                ? `<button class="btn btn-ok" style="width:100%;" onclick="changeQty('${p.id}', 1)">ব্যাগে যোগ করুন</button>`
+                : `<div class="qty-ctrl" style="width:100%;justify-content:space-between;">
+                     <button onclick="changeQty('${p.id}', -1)">−</button>
+                     <span>${qty}</span>
+                     <button onclick="changeQty('${p.id}', 1)">+</button>
+                   </div>`
+              }
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function changeQty(id, delta) {
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      const maxStock = Math.max(1, Number(p.stock || 1));
+      const next = (cart[id]?.qty || 0) + delta;
+      if (next <= 0) delete cart[id];
+      else cart[id] = { item: p, qty: Math.min(next, maxStock) };
+      renderProducts();
+      renderCartBar();
+    }
+
+    function renderCartBar() {
+      const entries = Object.values(cart);
+      const count = entries.reduce((s, e) => s + e.qty, 0);
+      const total = entries.reduce((s, e) => s + e.qty * Number(e.item.price || 0), 0);
+      const bar = document.getElementById('cartBar');
+      bar.hidden = count === 0;
+      document.getElementById('cartSummary').textContent = `${count}টি আইটেম • ₹${total}`;
+      document.getElementById('cartTotal').textContent = `₹${total}`;
+    }
+
+    function openCart() {
+      const entries = Object.values(cart);
+      document.getElementById('cartItems').innerHTML = entries.map(e => `
+        <div class="item-row">
+          <div>
+            <div style="font-weight:800;">${e.item.name}</div>
+            <div style="font-size:.8rem;color:var(--muted);">₹${Number(e.item.price || 0)} × ${e.qty}</div>
+          </div>
+          <div class="qty-ctrl">
+            <button onclick="changeQty('${e.item.id}', -1);openCart()">−</button>
+            <span>${e.qty}</span>
+            <button onclick="changeQty('${e.item.id}', 1);openCart()">+</button>
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('cartModal').hidden = false;
+    }
+
+    function closeCart() { document.getElementById('cartModal').hidden = true; }
+
+    function checkoutWhatsApp() {
+      const entries = Object.values(cart);
+      if (!entries.length) return;
+      const token = 'PKP-' + Math.floor(1000 + Math.random() * 9000);
+      const lines = entries.map(e => `• ${e.item.name} x${e.qty} = ₹${e.qty * Number(e.item.price || 0)}`);
+      const total = entries.reduce((s, e) => s + e.qty * Number(e.item.price || 0), 0);
+      const text = encodeURIComponent(
+        `রকি স্টিকার ঘর Store Pickup\nটোকেন: ${token}\n\n${lines.join('\n')}\n\nমোট: ₹${total}`
+      );
+      window.open(`https://wa.me/${SHOP_WHATSAPP}?text=${text}`, '_blank');
+    }
+
+    function renderGuide(g) {
+      const data = Object.assign({}, DEFAULT_GUIDE, g || {});
+      document.getElementById('guideWarning').textContent = data.warning;
+      document.getElementById('guideAddress').textContent = `ঠিকানা: ${data.address}`;
+      document.getElementById('mapsLink').href = data.mapsUrl || DEFAULT_GUIDE.mapsUrl;
+      const steps = Array.isArray(data.steps) && data.steps.length ? data.steps : DEFAULT_GUIDE.steps;
+      document.getElementById('guideSteps').innerHTML = steps.map((s, i) => `
+        <div class="guide-step">
+          <div style="font-weight:800;color:var(--accent);">${i + 1}. ${s.title || ''}</div>
+          ${s.img ? `<img src="${s.img}" alt="" onerror="this.style.display='none'" />` : ''}
+          <div style="font-size:.85rem;color:#cbd5e1;margin-top:6px;">${s.note || ''}</div>
+        </div>
+      `).join('');
+    }
+
+    function openGuide() { document.getElementById('guideModal').hidden = false; }
+    function closeGuide() { document.getElementById('guideModal').hidden = true; }
+
+    async function checkAppVersion() {
+      if (!db) return;
+      try {
+        const snap = await db.collection('shops').doc(SHOP_ID).collection('meta').doc('appConfig').get();
+        if (!snap.exists) return;
+        const remoteVer = String(snap.data().version || '');
+        const localVer = localStorage.getItem(APP_VER_KEY) || '';
+        if (!remoteVer) return;
+        if (localVer && localVer !== remoteVer) {
+          localStorage.setItem(APP_VER_KEY, remoteVer);
+          if ('caches' in window) {
+            const keys = await caches.keys();
+            await Promise.all(keys.map(k => caches.delete(k)));
+          }
+          const u = new URL(location.href);
+          u.searchParams.set('v', remoteVer);
+          location.replace(u.toString());
+        } else if (!localVer) {
+          localStorage.setItem(APP_VER_KEY, remoteVer);
+        }
+      } catch (_) {}
+    }
+
+    function startSync() {
+      if (!firebaseConfig.apiKey || firebaseConfig.apiKey === 'YOUR_API_KEY') {
+        renderProducts();
+        return;
+      }
+      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      db = firebase.firestore();
+
+      if (unsubProducts) unsubProducts();
+      unsubProducts = db.collection('shops').doc(SHOP_ID).collection('products')
+        .onSnapshot(snap => {
+          const rows = [];
+          snap.forEach(doc => {
+            const d = doc.data() || {};
+            if (d.deleted !== true && Number(d.stock || 0) > 0) rows.push({ id: doc.id, ...d });
+          });
+          products = rows;
+          // ডিলিট বা স্টক শেষ হওয়া আইটেম ব্যাগ থেকেও বাদ যাবে
+          const validIds = new Set(rows.map(r => r.id));
+          Object.keys(cart).forEach(id => { if (!validIds.has(id)) delete cart[id]; });
+          renderProducts();
+          renderCartBar();
+        });
+
+      if (unsubGuide) unsubGuide();
+      unsubGuide = db.collection('shops').doc(SHOP_ID).collection('meta').doc('guide')
+        .onSnapshot(doc => renderGuide(doc.exists ? doc.data() : DEFAULT_GUIDE));
+
+      checkAppVersion();
+    }
+
+    function refreshAll() { startSync(); }
+
+    renderChips();
+    renderGuide(DEFAULT_GUIDE);
+    renderProducts();
+    startSync();
+  </script>
+</body>
+</html>
