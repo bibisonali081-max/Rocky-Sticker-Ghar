@@ -1,0 +1,53 @@
+name: Build Rocky Sticker Ghar Pickup APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      catalog_url:
+        description: 'GitHub Pages catalog URL'
+        required: true
+        default: 'https://bibisonali081-max.github.io/Rocky-Sticker-Ghar/'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Create Capacitor WebView Project
+        run: |
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "রকি স্টিকার ঘর" "com.rockysticker.pickup" --web-dir=www
+          mkdir -p www
+          cat > www/index.html <<EOF
+          <!DOCTYPE html><html><head><meta charset="utf-8">
+          <meta http-equiv="refresh" content="0;url=${{ inputs.catalog_url }}">
+          <script>location.replace("${{ inputs.catalog_url }}");</script>
+          </head><body></body></html>
+          EOF
+          npx cap add android
+          cat > android/app/src/main/res/values/strings.xml <<EOF
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+            <string name="app_name">রকি স্টিকার ঘর</string>
+            <string name="title_activity_main">রকি স্টিকার ঘর</string>
+            <string name="package_name">com.rockysticker.pickup</string>
+            <string name="custom_url_scheme">com.rockysticker.pickup</string>
+          </resources>
+          EOF
+
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +
